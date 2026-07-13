@@ -1,0 +1,14 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", ":semanticCommits"],
+  "labels": ["dependencies"],
+  "schedule": ["before 6am on monday"],
+  "packageRules": [
+    {
+      "description": "Auto-merge Go module and GitHub Actions bumps once CI (incl. compat) is green.",
+      "matchManagers": ["gomod", "github-actions"],
+      "automerge": true,
+      "automergeType": "pr"
+    }
+  ]
+}

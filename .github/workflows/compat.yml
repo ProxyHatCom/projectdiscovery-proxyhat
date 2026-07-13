@@ -1,0 +1,63 @@
+name: Compat (ProjectDiscovery CLIs latest)
+
+# Autonomy watchdog: weekly (and on demand) it builds + tests this module, then
+# installs the latest katana / httpx / subfinder and asserts each still exposes
+# the proxy flag this integration targets. Those flags are the contract we emit a
+# URL for; a red run means upstream renamed or dropped one — it opens/updates a
+# tracking issue so we notice before users do. (There is no Go build-time
+# dependency on the tools, so this checks the CLI surface, not go.mod.)
+on:
+  schedule:
+    - cron: "0 6 * * 1" # Mondays 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  compat:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "stable"
+          cache: true
+      - run: go build ./...
+      - run: go vet ./...
+      - run: go test ./...
+      - name: Install latest ProjectDiscovery CLIs
+        run: |
+          go install github.com/projectdiscovery/katana/cmd/katana@latest
+          go install github.com/projectdiscovery/httpx/cmd/httpx@latest
+          go install github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest
+      - name: Assert the proxy-flag contract still holds
+        run: |
+          set -euo pipefail
+          export PATH="$(go env GOPATH)/bin:$PATH"
+          katana -h 2>&1    | grep -q -- '-proxy'               || { echo "katana no longer exposes -proxy"; exit 1; }
+          httpx -h 2>&1     | grep -qE -- '-proxy|-http-proxy'  || { echo "httpx no longer exposes -proxy/-http-proxy"; exit 1; }
+          subfinder -h 2>&1 | grep -q -- '-proxy'               || { echo "subfinder no longer exposes -proxy"; exit 1; }
+      - name: Open an issue on failure
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = "Compat break: ProjectDiscovery CLI proxy flag";
+            const { data: issues } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner, repo: context.repo.repo,
+              state: "open", labels: "compat",
+            });
+            const body = `The weekly compatibility check failed against the latest katana/httpx/subfinder release — a proxy flag may have been renamed or dropped.\n\nRun: ${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            if (issues.length === 0) {
+              await github.rest.issues.create({
+                owner: context.repo.owner, repo: context.repo.repo,
+                title, body, labels: ["compat"],
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner, repo: context.repo.repo,
+                issue_number: issues[0].number, body,
+              });
+            }
