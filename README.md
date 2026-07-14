@@ -7,6 +7,10 @@ Route [ProjectDiscovery](https://github.com/projectdiscovery)'s recon CLIs — [
 [![Go Reference](https://pkg.go.dev/badge/github.com/ProxyHatCom/projectdiscovery-proxyhat.svg)](https://pkg.go.dev/github.com/ProxyHatCom/projectdiscovery-proxyhat)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
+> [!TIP]
+> **Recommended proxies — [ProxyHat](https://proxyhat.com?utm_source=github&utm_medium=readme&utm_campaign=projectdiscovery&utm_content=callout) residential IPs.** Every feature in this package is tested end-to-end against ProxyHat and works great. First-class integration; also works with any proxy, or none.
+
+
 ## Why
 
 katana, httpx, and subfinder each accept a single proxy flag but have no notion of residential rotation or geo-targeting. ProxyHat encodes all of that into the proxy **username**, so the integration is deliberately small: it emits one gateway URL — `http://<user>-country-us:<pass>@gate.proxyhat.com:8080` — that you paste into any of the three. A fresh residential IP per request by default (50M+ IPs across 148+ countries), one pinned IP when you want a session, and country/region/city targeting baked in. No plugins, no config files, no per-tool glue.
