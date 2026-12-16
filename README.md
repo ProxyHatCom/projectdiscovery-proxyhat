@@ -74,12 +74,14 @@ With an API key, the CLI calls the management API (`GET https://api.proxyhat.com
 
 ```bash
 projectdiscovery-proxyhat url \
-  -country us \          # ISO code; omit for no country constraint
-  -region california \   # state/region slug
-  -city los_angeles \ # city slug (needs -region)
-  -filter high \         # AI IP-quality tier
-  -socks5                # use the SOCKS5 gateway (port 1080) instead of HTTP (8080)
+  -country us \
+  -region california \
+  -city los_angeles \
+  -filter high \
+  -socks5
 ```
+
+Flags: `-country` is an ISO code (omit for no country constraint); `-region` is the state/region slug; `-city` is the city slug and needs `-region`; `-filter` is the AI IP-quality tier; `-socks5` uses the SOCKS5 gateway (port 1080) instead of HTTP (8080).
 
 `-socks5` emits a `socks5://...` URL on port 1080 — accepted by katana and httpx (`http|socks`); subfinder is HTTP-proxy only, so leave it off there.
 
