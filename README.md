@@ -13,7 +13,7 @@ Route [ProjectDiscovery](https://github.com/projectdiscovery)'s recon CLIs — [
 
 ## Why
 
-katana, httpx, and subfinder each accept a single proxy flag but have no notion of residential rotation or geo-targeting. ProxyHat encodes all of that into the proxy **username**, so the integration is deliberately small: it emits one gateway URL — `http://<user>-country-us:<pass>@gate.proxyhat.com:8080` — that you paste into any of the three. A fresh residential IP per request by default (50M+ IPs across 148+ countries), one pinned IP when you want a session, and country/region/city targeting baked in. No plugins, no config files, no per-tool glue.
+katana, httpx, and subfinder each accept a single proxy flag but have no notion of residential rotation or geo-targeting. ProxyHat encodes all of that into the proxy **username**, so the integration is deliberately small: it emits one gateway URL — `http://<user>-country-us:<pass>@gate.proxyhat.com:8080` — that you paste into any of the three. A fresh residential IP per request by default (50M+ IPs across 195+ countries), one pinned IP when you want a session, and country/region/city targeting baked in. No plugins, no config files, no per-tool glue.
 
 ## Install
 
@@ -76,7 +76,7 @@ With an API key, the CLI calls the management API (`GET https://api.proxyhat.com
 projectdiscovery-proxyhat url \
   -country us \          # ISO code; omit for no country constraint
   -region california \   # state/region slug
-  -city new_york \       # city slug
+  -city los_angeles \ # city slug (needs -region)
   -filter high \         # AI IP-quality tier
   -socks5                # use the SOCKS5 gateway (port 1080) instead of HTTP (8080)
 ```
@@ -94,6 +94,10 @@ httpx -l hosts.txt -http-proxy "$(projectdiscovery-proxyhat url -country gb -sti
 ```
 
 Each invocation of `url -sticky` mints a **new** session id, so re-running gives a new pinned IP. Want several concurrent sticky identities? Generate several URLs and route each tool run to its own.
+
+## Parallel use
+
+One session id per worker. A single sticky session id saturates at roughly 4-5 parallel tunnels (the gateway then refuses connections). Every `url -sticky` call mints a new session id, so give each parallel tool run its own URL; for scanning and search at volume stay rotating (the default).
 
 ## How it works
 
@@ -127,6 +131,11 @@ The current integration is a URL emitter — the smallest thing that works acros
 
 - Native ProxyHat provider PRs so katana / httpx / subfinder can target geo and sessions directly (e.g. `-proxyhat-country us`) without shelling out.
 - A `-tool {katana|httpx|subfinder}` mode that prints the full flag (`-proxy <url>` / `-http-proxy <url>`) for the selected tool.
+
+## More
+
+- Connection grammar and gateway reference: <https://docs.proxyhat.com/connecting>
+- Agent-oriented notes for this package: [AGENTS.md](./AGENTS.md)
 
 ## License
 

@@ -46,13 +46,13 @@ func TestURL_RotatingGeo(t *testing.T) {
 func TestURL_FullTargeting(t *testing.T) {
 	raw, err := URL(
 		Username("acme"), Password("pw"),
-		Country("US"), Region("California"), City("New York"), Filter("high"),
+		Country("US"), Region("California"), City("Los Angeles"), Filter("high"),
 	)
 	if err != nil {
 		t.Fatal(err)
 	}
 	u := mustParse(t, raw)
-	want := "acme-country-us-region-california-city-new_york-filter-high"
+	want := "acme-country-us-region-california-city-los_angeles-filter-high"
 	if got := u.User.Username(); got != want {
 		t.Fatalf("username = %q, want %q", got, want)
 	}

@@ -63,8 +63,8 @@ func runURL(args []string) error {
 	}
 
 	country := fs.String("country", "", "exit country ISO code (e.g. us, de); omit for no constraint")
-	region := fs.String("region", "", "exit region/state slug (e.g. california)")
-	city := fs.String("city", "", "exit city slug (e.g. new_york)")
+	region := fs.String("region", "", "exit region/state slug (e.g. california); required with -city")
+	city := fs.String("city", "", "exit city slug (e.g. los_angeles); requires -region")
 	filter := fs.String("filter", "", "AI IP-quality tier (e.g. high, medium)")
 	sticky := fs.Bool("sticky", false, "pin one residential IP (default: rotate a fresh IP per connection)")
 	stickyTTL := fs.String("sticky-ttl", "", "sticky session lifetime (e.g. 30m, 12h); implies -sticky")
@@ -76,6 +76,10 @@ func runURL(args []string) error {
 
 	if err := fs.Parse(args); err != nil {
 		return err
+	}
+
+	if *city != "" && (*region == "" || *region == "any") {
+		return fmt.Errorf("-city %q requires -region (e.g. -region california -city los_angeles)", *city)
 	}
 
 	opts := []proxyhaturl.Option{

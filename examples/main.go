@@ -26,7 +26,7 @@ func main() {
 	u, err := proxyhaturl.URL(
 		proxyhaturl.Country("us"),
 		// proxyhaturl.Region("california"),
-		// proxyhaturl.City("new_york"),
+		// proxyhaturl.City("los_angeles"),
 		// proxyhaturl.Filter("high"),
 		// proxyhaturl.Sticky(),
 	)
