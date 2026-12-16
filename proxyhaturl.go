@@ -37,6 +37,10 @@ func URLContext(ctx context.Context, opts ...Option) (string, error) {
 		opt(cfg)
 	}
 
+	if err := validateTargeting(cfg); err != nil {
+		return "", err
+	}
+
 	creds, err := resolveCredentials(ctx, cfg)
 	if err != nil {
 		return "", err
