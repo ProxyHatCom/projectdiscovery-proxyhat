@@ -13,7 +13,7 @@ Route [ProjectDiscovery](https://github.com/projectdiscovery)'s recon CLIs — [
 
 ## Why
 
-katana, httpx, and subfinder each accept a single proxy flag but have no notion of residential rotation or geo-targeting. ProxyHat encodes all of that into the proxy **username**, so the integration is deliberately small: it emits one gateway URL — `http://<user>-country-us:<pass>@gate.proxyhat.com:8080` — that you paste into any of the three. A fresh residential IP per request by default (50M+ IPs across 195+ countries), one pinned IP when you want a session, and country/region/city targeting baked in. No plugins, no config files, no per-tool glue.
+katana, httpx, and subfinder each accept a single proxy flag but have no notion of residential rotation or geo-targeting. ProxyHat encodes all of that into the proxy **username**, so the integration is deliberately small: it emits one gateway URL — `http://<user>-country-us:<pass>@gate.proxyhat.com:8080` — that you paste into any of the three. A fresh residential IP per request by default (50M+ IPs across 150+ countries), one pinned IP when you want a session, and country/region/city targeting baked in. No plugins, no config files, no per-tool glue.
 
 ## Install
 
